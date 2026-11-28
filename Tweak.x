@@ -9,6 +9,10 @@
     %orig;
     self.backgroundColor = [UIColor blackColor];
 }
+// 兜底拦截，防止系统后面改回浅色
+- (void)setBackgroundColor:(UIColor *)color {
+    %orig([UIColor blackColor]);
+}
 %end
 
 @interface UIPredictionViewController : UIViewController
@@ -31,6 +35,9 @@
     %orig;
     self.backgroundColor = [UIColor blackColor];
 }
+- (void)setBackgroundColor:(UIColor *)color {
+    %orig([UIColor blackColor]);
+}
 %end
 
 %hook UIInputView
@@ -52,5 +59,8 @@
     %orig;
     self.backgroundEffects = nil;
     self.backgroundColor = [UIColor blackColor];
+}
+- (void)setBackgroundColor:(UIColor *)color {
+    %orig([UIColor blackColor]);
 }
 %end
