@@ -7,7 +7,7 @@ endif
 DEBUG = 0
 FINALPACKAGE = 1
 ARCHS = arm64 arm64e
-TARGET := iphone:clang:latest:12.0
+TARGET := iphone:clang:17.0:14.0
 INSTALL_TARGET_PROCESSES = SpringBoard
 
 include $(THEOS)/makefiles/common.mk
