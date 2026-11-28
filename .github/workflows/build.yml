@@ -20,22 +20,14 @@ jobs:
           submodules: recursive
           path: theos
 
-      - name: Checkout SDK
-        uses: actions/checkout@v4
-        with:
-          repository: theos/sdks
-          path: theos/sdks
-          sparse-checkout: true
-          sparse-checkout-cone-mode: false
-          sparse-checkout-patterns: |
-            iPhoneOS16.5.sdk
-
-      - name: Debug SDK Path
-        run: ls -la ${{ github.workspace }}/theos/sdks
-
       - name: Install dependencies
         run: |
           brew install ldid dpkg
+
+      - name: Install iPhoneOS16.5 SDK via Theos official script
+        run: |
+          $THEOS/bin/install-sdk 16.5
+          ls -la $THEOS/sdks
 
       - name: Build rootful
         run: |
