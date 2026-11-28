@@ -1,4 +1,4 @@
-name: Build Tweak
+name: Build OledKeyboard
 on:
   push:
     branches: [ main ]
@@ -6,21 +6,33 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     env:
       THEOS: ${{ github.workspace }}/theos
     steps:
-      - name: Checkout source
+      - uses: actions/checkout@v4
+
+      - name: Checkout Theos
         uses: actions/checkout@v4
+        with:
+          repository: theos/theos
+          ref: master
+          submodules: recursive
+          path: theos
 
-      - name: Dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y build-essential git curl
+      - name: Checkout SDK
+        uses: actions/checkout@v4
+        with:
+          repository: theos/sdks
+          path: theos/sdks
+          sparse-checkout: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout-patterns: |
+            iPhoneOS16.5.sdk
 
-      - name: Install Theos
+      - name: Install dependencies
         run: |
-          curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos | bash
+          brew install ldid dpkg
 
       - name: Build rootful
         run: |
@@ -32,8 +44,9 @@ jobs:
           make clean
           make package ROOTLESS=1 FINALPACKAGE=1
 
-      - name: Upload artifacts
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: debs
-          path: packages/*.deb
+          name: OledKeyboard-Build
+          path: ./packages/*.deb
+          retention-days: 30
