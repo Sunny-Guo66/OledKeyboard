@@ -1,5 +1,4 @@
 name: Build Tweak
-
 on:
   push:
     branches: [ main ]
@@ -8,14 +7,20 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      THEOS: ${{ github.workspace }}/theos
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Setup Theos
-        uses: theos-dev/setup-theos@v1
-        with:
-          sdk: 17.0
+      - name: Dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y build-essential git curl
+
+      - name: Install Theos
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos | bash
 
       - name: Build rootful
         run: |
