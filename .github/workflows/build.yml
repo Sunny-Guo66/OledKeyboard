@@ -30,6 +30,9 @@ jobs:
           sparse-checkout-patterns: |
             iPhoneOS16.5.sdk
 
+      - name: Debug SDK Path
+        run: ls -la ${{ github.workspace }}/theos/sdks
+
       - name: Install dependencies
         run: |
           brew install ldid dpkg
