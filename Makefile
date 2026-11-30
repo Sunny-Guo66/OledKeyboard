@@ -3,8 +3,8 @@ DEBUG = 0
 FINALPACKAGE = 1
 ARCHS = arm64 arm64e
 TARGET := iphone:clang:16.5:14.0
-# 重点：增加 keyboard 进程！
-INSTALL_TARGET_PROCESSES = SpringBoard keyboard UIKit
+# 去掉 keyboard，保留 SpringBoard，不写固定进程 = 注入所有进程
+INSTALL_TARGET_PROCESSES = SpringBoard
 
 include $(THEOS)/makefiles/common.mk
 
