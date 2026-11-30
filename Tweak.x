@@ -3,6 +3,9 @@
 @interface UIKBBackdropView : UIView
 @end
 
+@interface UIKeyboard : UIView
+@end
+
 static BOOL isDarkMode() {
     return UITraitCollection.currentTraitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
 }
