@@ -6,14 +6,14 @@
 @interface UIKeyboard : UIView
 @end
 
-static BOOL isDarkMode() {
-    return UITraitCollection.currentTraitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
+static BOOL isSystemDarkMode() {
+    return [UIScreen mainScreen].traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
 }
 
 %hook UIKBBackdropView
 - (void)layoutSubviews {
     %orig;
-    if (isDarkMode()) {
+    if(isSystemDarkMode()){
         self.backgroundColor = [UIColor blackColor];
         self.layer.backgroundColor = [UIColor blackColor].CGColor;
     } else {
@@ -26,7 +26,7 @@ static BOOL isDarkMode() {
 %hook UIKeyboard
 - (void)layoutSubviews {
     %orig;
-    if (isDarkMode()) {
+    if(isSystemDarkMode()){
         self.backgroundColor = [UIColor blackColor];
     } else {
         self.backgroundColor = nil;
