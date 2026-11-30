@@ -1,66 +1,32 @@
 #import <UIKit/UIKit.h>
 
-@interface UIKeyboard : UIView
-+ (instancetype)activeKeyboard;
+@interface UIKBBackdropView : UIView
 @end
 
-%hook UIKeyboard
-- (void)displayLayer:(id)arg1 {
-    %orig;
-    self.backgroundColor = [UIColor blackColor];
+static BOOL isDarkMode() {
+    return UITraitCollection.currentTraitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
 }
-// 兜底拦截，防止系统后面改回浅色
-- (void)setBackgroundColor:(UIColor *)color {
-    %orig([UIColor blackColor]);
-}
-%end
 
-@interface UIPredictionViewController : UIViewController
-@end
-
-%hook UIPredictionViewController
-- (id)_currentTextSuggestions {
-    UIKeyboard *keyboard = [%c(UIKeyboard) activeKeyboard];
-    [self.view setBackgroundColor:[UIColor blackColor]];
-    keyboard.backgroundColor = [UIColor blackColor];
-    return %orig;
-}
-%end
-
-@interface UIKeyboardDockView : UIView
-@end
-
-%hook UIKeyboardDockView
+%hook UIKBBackdropView
 - (void)layoutSubviews {
     %orig;
-    self.backgroundColor = [UIColor blackColor];
-}
-- (void)setBackgroundColor:(UIColor *)color {
-    %orig([UIColor blackColor]);
-}
-%end
-
-%hook UIInputView
-- (void)layoutSubviews {
-    %orig;
-    if ([self isKindOfClass:NSClassFromString(@"TUIEmojiSearchInputView")]
-     || [self isKindOfClass:NSClassFromString(@"_SFAutoFillInputView")]) {
+    if (isDarkMode()) {
         self.backgroundColor = [UIColor blackColor];
+        self.layer.backgroundColor = [UIColor blackColor].CGColor;
+    } else {
+        self.backgroundColor = nil;
+        self.layer.backgroundColor = nil;
     }
 }
 %end
 
-@interface UIKBVisualEffectView : UIVisualEffectView
-@property (nonatomic, copy, readwrite) NSArray *backgroundEffects;
-@end
-
-%hook UIKBVisualEffectView
+%hook UIKeyboard
 - (void)layoutSubviews {
     %orig;
-    self.backgroundEffects = nil;
-    self.backgroundColor = [UIColor blackColor];
-}
-- (void)setBackgroundColor:(UIColor *)color {
-    %orig([UIColor blackColor]);
+    if (isDarkMode()) {
+        self.backgroundColor = [UIColor blackColor];
+    } else {
+        self.backgroundColor = nil;
+    }
 }
 %end
