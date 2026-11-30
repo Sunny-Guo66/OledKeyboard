@@ -20,14 +20,19 @@ jobs:
           submodules: recursive
           path: theos
 
+      - name: Prepare sdk folder
+        run: mkdir -p $THEOS/sdks
+
+      - name: Clone theos/sdks
+        run: |
+          git clone --depth 1 https://github.com/theos/sdks $THEOS/sdks
+
+      - name: List SDK
+        run: ls -la $THEOS/sdks | grep iPhoneOS16.5
+
       - name: Install dependencies
         run: |
           brew install ldid dpkg
-
-      - name: Install iPhoneOS16.5 SDK via Theos official script
-        run: |
-          $THEOS/bin/install-sdk 16.5
-          ls -la $THEOS/sdks
 
       - name: Build rootful
         run: |
