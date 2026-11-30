@@ -10,8 +10,10 @@ jobs:
     env:
       THEOS: ${{ github.workspace }}/theos
     steps:
+      # 拉取你的插件源码
       - uses: actions/checkout@v4
 
+      # 拉取Theos本体
       - name: Checkout Theos
         uses: actions/checkout@v4
         with:
@@ -20,33 +22,26 @@ jobs:
           submodules: recursive
           path: theos
 
-      - name: Prepare sdk folder
-        run: mkdir -p $THEOS/sdks
-
-      - name: Clone theos/sdks
+      # 删除theos自带空sdks占位目录，拉完整sdks仓库
+      - name: Fetch SDKs
         run: |
+          rm -rf $THEOS/sdks
           git clone --depth 1 https://github.com/theos/sdks $THEOS/sdks
 
-      - name: List SDK
-        run: ls -la $THEOS/sdks | grep iPhoneOS16.5
-
-      - name: Install dependencies
+      # 安装依赖
+      - name: Install brew dependencies
         run: |
-          brew install ldid dpkg
+          brew install ldid dpkg make zip
 
-      - name: Build rootful
+      # 编译打包
+      - name: Build Tweak
         run: |
           make clean
           make package FINALPACKAGE=1
 
-      - name: Build rootless
-        run: |
-          make clean
-          make package ROOTLESS=1 FINALPACKAGE=1
-
-      - name: Upload build artifacts
+      # 上传deb成品
+      - name: Upload DEB
         uses: actions/upload-artifact@v4
         with:
-          name: OledKeyboard-Build
-          path: ./packages/*.deb
-          retention-days: 30
+          name: OledKeyboard-deb
+          path: packages/*.deb
