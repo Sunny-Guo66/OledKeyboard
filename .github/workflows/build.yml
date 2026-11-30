@@ -1,4 +1,4 @@
-name: Build OledKeyboard
+name: Build OledKeyboard Rootless
 on:
   push:
     branches: [ main ]
@@ -10,10 +10,8 @@ jobs:
     env:
       THEOS: ${{ github.workspace }}/theos
     steps:
-      # 拉取你的插件源码
       - uses: actions/checkout@v4
 
-      # 拉取Theos本体
       - name: Checkout Theos
         uses: actions/checkout@v4
         with:
@@ -22,26 +20,22 @@ jobs:
           submodules: recursive
           path: theos
 
-      # 删除theos自带空sdks占位目录，拉完整sdks仓库
       - name: Fetch SDKs
         run: |
           rm -rf $THEOS/sdks
           git clone --depth 1 https://github.com/theos/sdks $THEOS/sdks
 
-      # 安装依赖
       - name: Install brew dependencies
         run: |
           brew install ldid dpkg make zip
 
-      # 编译打包
-      - name: Build Tweak
+      - name: Build Rootless Tweak
         run: |
           make clean
           make package FINALPACKAGE=1
 
-      # 上传deb成品
-      - name: Upload DEB
+      - name: Upload Rootless DEB
         uses: actions/upload-artifact@v4
         with:
-          name: OledKeyboard-deb
+          name: OledKeyboard-Rootless
           path: packages/*.deb
